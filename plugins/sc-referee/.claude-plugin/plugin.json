@@ -1,0 +1,17 @@
+{
+  "name": "sc-referee",
+  "description": "Independently review a computational analysis folder for supported statistical failure modes. Runs a deterministic engine locally; raw analysis files and the full report stay in your execution environment.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Alexander King"
+  },
+  "homepage": "https://github.com/AlexanderJulianKing/sc-referee-skill",
+  "license": "Apache-2.0",
+  "keywords": [
+    "science",
+    "statistics",
+    "single-cell",
+    "review",
+    "reproducibility"
+  ]
+}

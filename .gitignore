@@ -1,0 +1,5 @@
+# The zip is a release asset, built by the engine repo. Never commit one: a stale zip is a
+# silently wrong engine, and the wheel below is already the real payload.
+*.zip
+.DS_Store
+__pycache__/
