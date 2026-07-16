@@ -24,8 +24,28 @@ substitute another interpreter, do not build from source, do not `--ignore-requi
 proceed with a partial review. It is a packaging constraint for the maintainer to resolve, not
 something to route around.
 
-**`sc-referee: command not found` after install** — the console script may not be on PATH. Use
-`python -m sc_referee.cli` instead.
+**`sc-referee: command not found`, or `No module named 'sc_referee'` after a successful install** —
+almost always TWO INTERPRETERS, not a bad install. A host can run one interpreter in the shell,
+another in a notebook kernel, and a third in a workspace virtualenv; `pip install` into one is
+invisible to the others. `python -m sc_referee.cli` does NOT fix this on its own, because it fails
+for the same reason.
+
+Ask the failing shell which interpreter it uses, then install with that interpreter's pip:
+
+```bash
+python -c "import sys; print(sys.executable)"
+"<that dir>/pip" install "<skill_dir>/assets/sc_referee-0.0.1-py3-none-any.whl[engine]"
+```
+
+Do not search the filesystem for the package, and do not create a new environment to escape it. On
+some hosts environment creation fails outright with `critical libmamba filesystem error: in
+current_path: call to getcwd failed: Operation not permitted`. That is a host quirk, not your
+problem to solve: install into the interpreter that already exists.
+
+**`no supported data matrix found`** — a config error (exit 2), not a bug. The engine reads an
+`.h5ad` (counts in `X` or a `counts` layer, cell metadata in `obs`), or `counts.csv` (cells × genes,
+cell-id index) plus `obs.csv`. Build one of those from the scientist's data; do not reshape their
+originals in place.
 
 **The `engine` extra fails but the base wheel installs** — pydeseq2/scanpy come from PyPI and need
 network. Without them you must pass `--engine simple`, which is advisory only and cannot block. Say so.
