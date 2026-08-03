@@ -65,6 +65,11 @@ feature-identifier mismatch first becomes a focused human question; it is not si
 Finding. Unsupported languages, opaque operations, missing context, and scientific questions that
 require human judgment remain explicit coverage limits rather than being guessed at.
 
+The bundled engine also contains the generic contract-bound comparison path exercised across ten
+development task families and the domain-neutral dependence evaluator. These paths remain
+experimental: without separately published qualification for an exact binding, they produce
+evaluation-only candidates, questions, covered negatives, or disclosures—not production Findings.
+
 ## Privacy and authority
 
 The runtime needs no sc-referee account or API key. Files and reports stay in the environment where

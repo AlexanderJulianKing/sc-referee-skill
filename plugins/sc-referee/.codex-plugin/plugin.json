@@ -1,6 +1,6 @@
 {
   "name": "sc-referee",
-  "version": "0.3.2+codex.20260803184001",
+  "version": "0.3.3+codex.20260803200113",
   "description": "Conservative workflow auditing and bounded pre-analysis method contracts",
   "author": {
     "name": "Alexander King",
