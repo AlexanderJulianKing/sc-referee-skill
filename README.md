@@ -1,83 +1,79 @@
-# sc-referee
+# sc-referee skill
 
-An independent, deterministic referee for computational biology analyses, packaged as an Agent Skill
-for **Claude Science** and **Claude Code**.
+The Claude Code and Codex plugin for
+[sc-referee](https://github.com/AlexanderJulianKing/sc-referee), a conservative evidence compiler
+for scientific analyses.
 
-Referee does not ask a language model whether your analysis looks right. It reconstructs the design
-you actually ran, **recomputes the statistically correct procedure**, and reports what it found. When
-it cannot establish something, it says *not checked* rather than guessing.
+It inspects a project without running project-authored code. It reports narrowly demonstrated
+issues, preserves important unknowns as questions or disclosures, and states what it could not
+check. A quiet audit is not a certificate that an analysis is correct.
 
 ## Install
 
-**Requires Python 3.11.x.** The engine wheel is bundled in this repo; there is nothing to fetch from
-PyPI, because sc-referee is not published there.
-
-### Claude Science
-
-1. Download [`sc-referee.zip`](../../releases/latest) from the latest release.
-2. Import it as a skill.
-3. Ask Claude to review your analysis folder.
-
 ### Claude Code
 
-```bash
+Run these commands inside Claude Code:
+
+```text
 /plugin marketplace add AlexanderJulianKing/sc-referee-skill
-/plugin install sc-referee
+/plugin install sc-referee@sc-referee
+/reload-plugins
 ```
 
-## How it works
+Then ask Claude to audit a project or invoke `/sc-referee:scientific-audit` directly.
 
-You point it at an analysis folder. Then, in order:
+### Codex
 
-1. **Claude classifies the analysis.** The engine has no API key and does not want one: Claude is
-   already in your session, and it reads your folder and hands the engine a proposal. Claude fills in
-   *roles only* (which column is the condition, the replicate unit, the genotype dosage). It cannot
-   author a formula, because the schema it fills cannot express one.
-2. **The engine synthesizes the design** from those roles and your data. A formula derived from the
-   data cannot contradict the data.
-3. **You ratify it.** Referee shows you what it reconstructed, in plain language, and asks. Nothing
-   can be flagged until you confirm the design is right. If Claude got it wrong, this is where you
-   fix it.
-4. **The engine audits and recomputes**, and writes an HTML report plus a JSON verdict.
+Run:
 
-## What it checks
+```bash
+codex plugin marketplace add AlexanderJulianKing/sc-referee-skill
+codex plugin add sc-referee@sc-referee
+```
 
-Fourteen registered checks, each declaring the evidence it needs and the strongest conclusion that
-evidence supports:
+Start a new task, then ask Codex to audit a project or invoke
+`$sc-referee:scientific-audit` directly.
 
-`confounding` (four variants, including random-intercept and conditional) · `experimental_unit`
-(pseudoreplication) · `multiple_testing` · `count_model` · `double_dipping` · `effect_size` ·
-`pseudobulk_integrity` · `pairing` · `contamination_confound` · `allele_orientation` ·
-`hic_loop_strength`
+## First use
 
-## Honest limits
+The plugin includes the exact `sc-referee` 0.3.0 engine wheel. On first use, the skill:
 
-Please read these. They are the point, not fine print.
+1. verifies the wheel against its pinned SHA-256 digest;
+2. asks before creating an isolated runtime or using the network;
+3. installs the engine and its declared dependencies under `~/.cache/sc-referee-skill`; and
+4. reuses that content-bound runtime on later audits.
 
-- **A clean audit means "no supported check fired."** It does not mean the analysis is correct.
-  Referee only knows what it supports.
-- **Exit code 0 does not mean clean.** It means no *blocker* fired. A `major` finding also exits 0.
-  The verdict lives in the JSON (`worst_status`, `fully_audited`, `coverage`), and the skill instructs
-  Claude to read it from there.
-- **"Not checked" is a real answer.** When the folder does not establish something (say, which allele
-  a genotype dosage counts, which decides the *sign* of an eQTL effect), Referee abstains and tells you
-  what is missing. It will not guess, because a plausible guess is worse than a gap.
-- **Nothing blocks before you ratify the design.** By construction.
-- **The report is authoritative**, not what Claude says in chat. If they disagree, the report is right.
-- **Without the `engine` extra**, `--engine simple` is advisory only and cannot block.
+Python 3.11 or newer is required. The engine wheel is bundled, but its third-party dependencies
+are downloaded during the approved first-use setup, so initial setup is not fully offline. Nothing
+is installed into the project being audited, and project setup files, scripts, notebooks, and
+workflows are not executed.
 
-## Privacy
+## Included skills
 
-Your data and the full report stay in your execution environment. The skill needs no Referee account,
-no API key, and no second credential. See
-[`references/disclosure.md`](plugins/sc-referee/skills/sc-referee/references/disclosure.md).
+- `scientific-audit` runs and interprets a conservative post-hoc audit.
+- `method-contract` freezes one narrow scientist-authorized expected-count/background choice before
+  implementation, then binds it to a later audit.
 
-## Trouble
+The audit can recognize registered, evidence-backed patterns in supported source and result
+formats. These include some design, model, selection-reuse, effect-size, sequence-record boundary,
+and result-consistency problems. Unsupported languages, opaque operations, missing context, and
+scientific questions that require human judgment remain explicit coverage limits rather than being
+guessed at.
 
-See [`references/troubleshooting.md`](plugins/sc-referee/skills/sc-referee/references/troubleshooting.md)
-for install problems, unsupported layouts, and engine selection.
+## Privacy and authority
+
+The runtime needs no sc-referee account or API key. Files and reports stay in the environment where
+the plugin runs, subject to the host application's own data handling. The generated audit bundle
+and HTML report—not conversational wording—are authoritative.
+
+## Development checks
+
+```bash
+python3 -m unittest discover -s tests -v
+python3 plugins/sc-referee/scripts/bootstrap_runtime.py --check
+```
 
 ## License
 
-Apache-2.0. The engine wheel is built from a private source tree; this repository distributes the
-skill and that released artifact.
+Apache-2.0. The bundled wheel is pinned to the source commit recorded in
+`plugins/sc-referee/assets/runtime-manifest.json`.

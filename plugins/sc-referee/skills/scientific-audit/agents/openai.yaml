@@ -1,0 +1,4 @@
+interface:
+  display_name: "Scientific Audit"
+  short_description: "Conservative scientific workflow auditing"
+  default_prompt: "Use $sc-referee:scientific-audit (or $scientific-audit standalone) to audit this workflow and report demonstrated issues, unknowns, and coverage limits."
