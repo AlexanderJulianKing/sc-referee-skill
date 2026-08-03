@@ -58,9 +58,10 @@ for Python distributions or filesystems that require it.
 
 The audit can recognize registered, evidence-backed patterns in supported source and result
 formats. These include some design, model, selection-reuse, effect-size, sequence-record boundary,
-and result-consistency problems. Unsupported languages, opaque operations, missing context, and
-scientific questions that require human judgment remain explicit coverage limits rather than being
-guessed at.
+selected cross-artifact feature-identifier, and result-consistency problems. A selected exact
+feature-identifier mismatch first becomes a focused human question; it is not silently called a
+Finding. Unsupported languages, opaque operations, missing context, and scientific questions that
+require human judgment remain explicit coverage limits rather than being guessed at.
 
 ## Privacy and authority
 
