@@ -1,6 +1,6 @@
 {
   "name": "sc-referee",
-  "version": "0.3.0+codex.20260803013043",
+  "version": "0.3.1+codex.20260803034313",
   "description": "Conservative scientific workflow auditing with a bundled, verified sc-referee runtime",
   "author": {
     "name": "Alexander King",

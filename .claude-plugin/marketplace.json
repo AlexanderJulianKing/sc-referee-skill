@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "Conservative, non-executing scientific workflow audits with a bundled verified runtime.",
-    "version": "0.3.0"
+    "version": "0.3.1"
   },
   "plugins": [
     {
       "name": "sc-referee",
       "source": "./plugins/sc-referee",
       "description": "Audit scientific workflows conservatively without executing project-authored code.",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "author": {
         "name": "Alexander King"
       },

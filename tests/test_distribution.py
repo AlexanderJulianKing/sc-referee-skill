@@ -1,17 +1,21 @@
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import subprocess
 import sys
+import tempfile
 import unittest
 import zipfile
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_ROOT = REPOSITORY_ROOT / "plugins" / "sc-referee"
 ENGINE_VERSION = "0.3.0"
+PLUGIN_VERSION = "0.3.1"
 
 
 def read_json(path: Path) -> dict[str, Any]:
@@ -19,6 +23,16 @@ def read_json(path: Path) -> dict[str, Any]:
     if not isinstance(value, dict):
         raise TypeError(f"Expected a JSON object in {path}")
     return value
+
+
+def load_bootstrap_module() -> Any:
+    path = PLUGIN_ROOT / "scripts" / "bootstrap_runtime.py"
+    spec = importlib.util.spec_from_file_location("sc_referee_bootstrap_runtime", path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Could not load {path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 class DistributionTests(unittest.TestCase):
@@ -33,9 +47,9 @@ class DistributionTests(unittest.TestCase):
         )
 
         self.assertEqual(claude_plugin["name"], "sc-referee")
-        self.assertEqual(claude_plugin["version"], ENGINE_VERSION)
+        self.assertEqual(claude_plugin["version"], PLUGIN_VERSION)
         self.assertEqual(codex_plugin["name"], "sc-referee")
-        self.assertTrue(str(codex_plugin["version"]).startswith(ENGINE_VERSION))
+        self.assertTrue(str(codex_plugin["version"]).startswith(PLUGIN_VERSION))
 
         for marketplace in (claude_marketplace, codex_marketplace):
             plugins = marketplace["plugins"]
@@ -51,6 +65,8 @@ class DistributionTests(unittest.TestCase):
             codex_marketplace["plugins"][0]["source"]["path"],
             "./plugins/sc-referee",
         )
+        self.assertEqual(claude_marketplace["metadata"]["version"], PLUGIN_VERSION)
+        self.assertEqual(claude_marketplace["plugins"][0]["version"], PLUGIN_VERSION)
 
     def test_runtime_manifest_binds_the_bundled_wheel(self) -> None:
         manifest = read_json(PLUGIN_ROOT / "assets" / "runtime-manifest.json")
@@ -102,6 +118,46 @@ class DistributionTests(unittest.TestCase):
             self.assertEqual(result.returncode, 2)
             self.assertIn("requires Python 3.11 or newer", result.stderr)
 
+    def test_bootstrap_prefers_native_venv_layout(self) -> None:
+        bootstrap = load_bootstrap_module()
+        with mock.patch.object(bootstrap.os, "name", "posix"):
+            self.assertEqual(bootstrap._venv_symlink_modes(), (True, False))
+        with mock.patch.object(bootstrap.os, "name", "nt"):
+            self.assertEqual(bootstrap._venv_symlink_modes(), (False, True))
+
+    def test_bootstrap_retries_with_alternate_venv_layout(self) -> None:
+        bootstrap = load_bootstrap_module()
+        attempted_modes: list[bool] = []
+
+        class FakeEnvBuilder:
+            def __init__(self, *, symlinks: bool, **_: Any) -> None:
+                self.symlinks = symlinks
+
+            def create(self, runtime: Path) -> None:
+                attempted_modes.append(self.symlinks)
+                if len(attempted_modes) == 1:
+                    (runtime / "partial").write_text("incomplete", encoding="utf-8")
+                    raise OSError("first layout is unavailable")
+                self.assert_clean_retry(runtime)
+
+            @staticmethod
+            def assert_clean_retry(runtime: Path) -> None:
+                if (runtime / "partial").exists():
+                    raise AssertionError("partial first attempt was not removed")
+
+        with tempfile.TemporaryDirectory() as temporary:
+            runtime = Path(temporary) / "runtime"
+            runtime.mkdir()
+            with (
+                mock.patch.object(
+                    bootstrap, "_venv_symlink_modes", return_value=(True, False)
+                ),
+                mock.patch.object(bootstrap.venv, "EnvBuilder", FakeEnvBuilder),
+            ):
+                bootstrap._create_virtual_environment(runtime)
+
+        self.assertEqual(attempted_modes, [True, False])
+
     def test_skills_use_the_verified_bootstrap(self) -> None:
         self.assertFalse((PLUGIN_ROOT / "skills" / "sc-referee").exists())
         for name in ("scientific-audit", "method-contract"):
@@ -111,6 +167,14 @@ class DistributionTests(unittest.TestCase):
             self.assertIn("bootstrap_runtime.py --check", text)
             self.assertIn("`sc-referee` 0.3.0", text)
             self.assertNotIn("0.0.1", text)
+
+        audit_text = (
+            PLUGIN_ROOT / "skills" / "scientific-audit" / "SKILL.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn(
+            "Do not run a general audit as a substitute for the missing artifact",
+            audit_text,
+        )
 
     def test_readme_has_both_install_paths_and_first_use_boundary(self) -> None:
         text = (REPOSITORY_ROOT / "README.md").read_text(encoding="utf-8")

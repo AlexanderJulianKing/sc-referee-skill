@@ -15,6 +15,12 @@ contract and do not invoke the separate `method-contract` skill unless the user 
 for pre-analysis guardrails.
 
 1. Identify the project root from the user's target. Do not require Git.
+   If the user invoked only the bare skill and did not identify a final surface or material input,
+   distinguish a general static audit from an artifact-specific calculation before bootstrapping
+   or running. When the root contains supported report, data, or result formats, list those paths
+   only as choices and ask whether the user wants a general audit or wants to name the exact report
+   and material inputs. Do not run a general audit as a substitute for the missing artifact
+   selection, and do not infer selection from a filename.
 2. Resolve an exact `sc-referee` 0.3.0 executable. First try `sc-referee version`; accept it only if
    it reports 0.3.0. Otherwise derive the plugin root from this file's location
    (`<plugin-root>/skills/scientific-audit/SKILL.md`). Probe available `python3`, versioned

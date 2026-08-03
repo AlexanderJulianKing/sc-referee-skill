@@ -156,6 +156,53 @@ def _existing_runtime_is_current(
     return True
 
 
+def _venv_symlink_modes() -> tuple[bool, bool]:
+    """Return the native venv layout first, then its portability fallback."""
+
+    native_mode = os.name != "nt"
+    return native_mode, not native_mode
+
+
+def _reset_empty_runtime(runtime: Path) -> None:
+    if runtime.is_symlink():
+        raise BootstrapError(
+            f"Refusing to replace a symlink at the runtime path: {runtime}"
+        )
+    if runtime.exists():
+        shutil.rmtree(runtime)
+    runtime.mkdir()
+
+
+def _create_virtual_environment(runtime: Path) -> None:
+    """Create a venv using the host-native layout with one safe fallback.
+
+    POSIX Python distributions managed by tools such as uv and pyenv are often not
+    relocatable when copied, while Windows normally requires copy mode unless the
+    user has symlink privileges. Try the platform-native layout first and rebuild
+    the empty runtime once with the alternate layout if venv creation fails.
+    """
+
+    failures: list[str] = []
+    for attempt, symlinks in enumerate(_venv_symlink_modes()):
+        if attempt:
+            _reset_empty_runtime(runtime)
+        mode = "symlink" if symlinks else "copy"
+        try:
+            venv.EnvBuilder(
+                with_pip=True,
+                clear=False,
+                symlinks=symlinks,
+            ).create(runtime)
+            return
+        except (OSError, subprocess.CalledProcessError) as error:
+            failures.append(f"{mode} mode: {error}")
+    detail = "; ".join(failures)
+    raise BootstrapError(
+        "Could not create an isolated Python environment in either supported "
+        f"venv layout ({detail})."
+    )
+
+
 def _install_runtime(
     runtime: Path,
     wheel: Path,
@@ -173,7 +220,7 @@ def _install_runtime(
     runtime.mkdir()
     created = True
     try:
-        venv.EnvBuilder(with_pip=True, clear=False, symlinks=False).create(runtime)
+        _create_virtual_environment(runtime)
         python = _runtime_python(runtime)
         requirement = str(wheel)
         if profile == "single-cell-recompute":

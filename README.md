@@ -46,7 +46,9 @@ The plugin includes the exact `sc-referee` 0.3.0 engine wheel. On first use, the
 Python 3.11 or newer is required. The engine wheel is bundled, but its third-party dependencies
 are downloaded during the approved first-use setup, so initial setup is not fully offline. Nothing
 is installed into the project being audited, and project setup files, scripts, notebooks, and
-workflows are not executed.
+workflows are not executed. The bootstrapper uses the platform-native virtual-environment layout
+(symlinks on POSIX systems and copies on Windows), with one clean retry using the alternate layout
+for Python distributions or filesystems that require it.
 
 ## Included skills
 
