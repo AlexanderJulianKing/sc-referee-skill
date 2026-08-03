@@ -1,0 +1,10 @@
+{
+  "distribution": "sc-referee",
+  "python_requires": ">=3.11",
+  "schema_version": "1.0.0",
+  "source_commit": "86792b4e3ee82ff2c3cc410f2e93eb9f675b4189",
+  "source_repository": "https://github.com/AlexanderJulianKing/sc-referee",
+  "version": "0.3.0",
+  "wheel": "sc_referee-0.3.0-py3-none-any.whl",
+  "wheel_sha256": "sha256:6633943f41c1f83b9218fc0369b552d3ef62f39aa9f5d02fc75dadee2fcec47f"
+}

@@ -1,7 +1,7 @@
 {
   "name": "sc-referee",
-  "description": "Independently review a computational analysis folder for supported statistical failure modes. Runs a deterministic engine locally; raw analysis files and the full report stay in your execution environment.",
-  "version": "0.1.0",
+  "description": "Audit scientific workflows conservatively without executing project-authored code. A verified sc-referee runtime is bootstrapped locally on first use.",
+  "version": "0.3.0",
   "author": {
     "name": "Alexander King"
   },
@@ -9,9 +9,8 @@
   "license": "Apache-2.0",
   "keywords": [
     "science",
-    "statistics",
-    "single-cell",
-    "review",
+    "scientific-audit",
+    "static-analysis",
     "reproducibility"
   ]
 }

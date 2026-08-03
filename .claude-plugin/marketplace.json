@@ -5,23 +5,22 @@
     "url": "https://github.com/AlexanderJulianKing/sc-referee-skill"
   },
   "metadata": {
-    "description": "The independent, deterministic referee for computational biology analyses.",
-    "version": "0.1.0"
+    "description": "Conservative, non-executing scientific workflow audits with a bundled verified runtime.",
+    "version": "0.3.0"
   },
   "plugins": [
     {
       "name": "sc-referee",
       "source": "./plugins/sc-referee",
-      "description": "Independently review a computational analysis folder for supported statistical failure modes.",
-      "version": "0.1.0",
+      "description": "Audit scientific workflows conservatively without executing project-authored code.",
+      "version": "0.3.0",
       "author": {
         "name": "Alexander King"
       },
       "keywords": [
         "science",
-        "statistics",
-        "single-cell",
-        "review",
+        "scientific-audit",
+        "static-analysis",
         "reproducibility"
       ]
     }
