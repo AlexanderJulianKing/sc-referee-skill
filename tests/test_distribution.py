@@ -15,7 +15,7 @@ from unittest import mock
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_ROOT = REPOSITORY_ROOT / "plugins" / "sc-referee"
 ENGINE_VERSION = "0.3.0"
-PLUGIN_VERSION = "0.3.1"
+PLUGIN_VERSION = "0.3.2"
 
 
 def read_json(path: Path) -> dict[str, Any]:
@@ -75,7 +75,7 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(manifest["python_requires"], ">=3.11")
         self.assertEqual(
             manifest["source_commit"],
-            "16afab4056481669ebc62f56ff963de844bec443",
+            "f993ca2a07e823e67e0e92be9b126329b79a73ae",
         )
 
         wheel = PLUGIN_ROOT / "assets" / str(manifest["wheel"])
@@ -102,6 +102,9 @@ class DistributionTests(unittest.TestCase):
                 "sc_referee/detectors/feature_identifier_identity.py",
                 names,
             )
+            self.assertIn("sc_referee/scientific_requirement_contract.py", names)
+            self.assertIn("sc_referee/review_case.py", names)
+            self.assertIn("sc_referee/detectors/method_conflict_finding.py", names)
             registry = archive.read(
                 "sc_referee/resources/calculation-check-manifests-v13/registry.json"
             ).decode("utf-8")
@@ -189,6 +192,12 @@ class DistributionTests(unittest.TestCase):
         )
         self.assertIn("feature_identifier_identity_requirement", audit_text)
         self.assertIn("experimental evaluation candidate, never a", audit_text)
+        self.assertIn("--method-contract-lock", audit_text)
+        method_text = (
+            PLUGIN_ROOT / "skills" / "method-contract" / "SKILL.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("scientific_check_requirement_v1", method_text)
+        self.assertIn("automatically answers only the one matching", method_text)
 
     def test_readme_has_both_install_paths_and_first_use_boundary(self) -> None:
         text = (REPOSITORY_ROOT / "README.md").read_text(encoding="utf-8")

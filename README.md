@@ -53,12 +53,14 @@ for Python distributions or filesystems that require it.
 ## Included skills
 
 - `scientific-audit` runs and interprets a conservative post-hoc audit.
-- `method-contract` freezes one narrow scientist-authorized expected-count/background choice before
-  implementation, then binds it to a later audit.
+- `method-contract` freezes either the bounded expected-count/background profile or one atomic
+  scientist-authorized option from the installed scientific-check registry before implementation,
+  then binds it automatically to a later audit.
 
 The audit can recognize registered, evidence-backed patterns in supported source and result
 formats. These include some design, model, selection-reuse, effect-size, sequence-record boundary,
-selected cross-artifact feature-identifier, and result-consistency problems. A selected exact
+selected cross-artifact feature-identifier, and result-consistency problems. Registered method
+choices can be frozen before coding and compared automatically during the later audit. A selected exact
 feature-identifier mismatch first becomes a focused human question; it is not silently called a
 Finding. Unsupported languages, opaque operations, missing context, and scientific questions that
 require human judgment remain explicit coverage limits rather than being guessed at.
