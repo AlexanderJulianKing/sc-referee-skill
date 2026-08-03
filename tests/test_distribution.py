@@ -75,7 +75,7 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(manifest["python_requires"], ">=3.11")
         self.assertEqual(
             manifest["source_commit"],
-            "86792b4e3ee82ff2c3cc410f2e93eb9f675b4189",
+            "16afab4056481669ebc62f56ff963de844bec443",
         )
 
         wheel = PLUGIN_ROOT / "assets" / str(manifest["wheel"])
@@ -94,11 +94,23 @@ class DistributionTests(unittest.TestCase):
             self.assertTrue(
                 any(name.endswith("sequence_record_boundary.py") for name in names)
             )
+            self.assertIn(
+                "sc_referee/calculation_checks/feature_identifier_identity.py",
+                names,
+            )
+            self.assertIn(
+                "sc_referee/detectors/feature_identifier_identity.py",
+                names,
+            )
             registry = archive.read(
-                "sc_referee/resources/calculation-check-manifests-v12/registry.json"
+                "sc_referee/resources/calculation-check-manifests-v13/registry.json"
             ).decode("utf-8")
             self.assertIn(
                 "calculation-check:selected-sequence-record-boundary-v1",
+                registry,
+            )
+            self.assertIn(
+                "calculation-check:selected-feature-identifier-identity-v1",
                 registry,
             )
 
@@ -175,6 +187,8 @@ class DistributionTests(unittest.TestCase):
             "Do not run a general audit as a substitute for the missing artifact",
             audit_text,
         )
+        self.assertIn("feature_identifier_identity_requirement", audit_text)
+        self.assertIn("experimental evaluation candidate, never a", audit_text)
 
     def test_readme_has_both_install_paths_and_first_use_boundary(self) -> None:
         text = (REPOSITORY_ROOT / "README.md").read_text(encoding="utf-8")
